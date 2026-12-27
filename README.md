@@ -1,5 +1,7 @@
 # Shittim Server
 
+> **简体中文**：本 fork 为 Control Center 管理面板加入了简体中文界面，详见 [README.zh-CN.md](README.zh-CN.md)。
+
 A private server for Blue Archive's Steam release, written in C# on ASP.NET Core (.NET 10). Progress lives in a local SQLite database, and it's far enough along that the game is just playable: log in, pull, clear stages, decorate the cafe.
 
 Questions, bugs, support, or anything else: https://discord.gg/GANwPn9xX6
