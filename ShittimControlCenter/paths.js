@@ -117,18 +117,18 @@ function componentVersions(repoRoot, appVersion, marker) {
 
   let buildStale = null;
   if (sources && built && sources !== built) {
-    buildStale = `The server files here are ${sources}, but the built server is ${built}. Rebuild before starting it.`;
+    buildStale = `此处的服务端文件是 ${sources}，但已构建的服务端是 ${built}。启动前请重新构建。`;
   } else if (exePath && marker && marker.updatedAt) {
     let mtime = null;
     try { mtime = fs.statSync(exePath).mtimeMs; } catch { /* it was there a moment ago */ }
     if (mtime != null && mtime < Date.parse(marker.updatedAt)) {
-      buildStale = `The server was last built before the update to ${marker.shortSha || marker.sha || 'this version'}. Rebuild before starting it.`;
+      buildStale = `服务端上次构建早于更新到 ${marker.shortSha || marker.sha || '当前版本'} 的时间。启动前请重新构建。`;
     }
   }
 
   // Not a block: a control center pointed at an older tree still drives it, and the only cure is updating one of them.
   const releaseSkew = appVersion && sources && appVersion !== sources
-    ? `This control center is ${appVersion} and the server files are ${sources}. Open Updates to install matching server files.`
+    ? `此 Control Center 版本为 ${appVersion}，服务端文件为 ${sources}。请到「更新」页安装匹配的服务端文件。`
     : null;
 
   return { controlCenter: appVersion || null, sources, built, buildStale, releaseSkew };

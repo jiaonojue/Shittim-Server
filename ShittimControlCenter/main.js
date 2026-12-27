@@ -340,21 +340,21 @@ async function pathDotnetHasWeb(dn) {
 async function checkDotnet() {
   const dn = resolveDotnet();
   const ver = await execCheck(dn.cmd, ['--version']);
-  if (!ver.ok) return { status: 'missing', detail: '.NET SDK not found - click Install' };
+  if (!ver.ok) return { status: 'missing', detail: '未找到 .NET SDK - 点击安装' };
   const where = dn.root ? dn.cmd : `${dn.cmd} on PATH`;
   const webOk = dn.root ? hasWebSdk(dn.root) : await pathDotnetHasWeb(dn);
-  if (!webOk) return { status: 'warning', detail: `SDK ${ver.detail} (${where}) - ASP.NET Core Web SDK missing; click Install` };
-  return { status: 'ready', detail: `SDK ${ver.detail} (${where})` };
+  if (!webOk) return { status: 'warning', detail: `SDK ${ver.detail}（${where}）- 缺少 ASP.NET Core Web SDK；点击安装` };
+  return { status: 'ready', detail: `SDK ${ver.detail}（${where}）` };
 }
 
 // The CA the client has to accept, and whether the machine actually accepts it. A file check passes in two states that break every handshake: the certutil step was declined, or mitmproxy regenerated its CA after that step ran and the store still holds the old one.
 async function checkCertificate() {
   const certPath = CERT_PATH();
-  if (!fs.existsSync(certPath)) return { status: 'warning', detail: 'CA certificate not generated yet' };
-  if (process.platform !== 'win32') return { status: 'warning', detail: `${certPath} - trust it in the system store yourself on this platform` };
+  if (!fs.existsSync(certPath)) return { status: 'warning', detail: 'CA 证书尚未生成' };
+  if (process.platform !== 'win32') return { status: 'warning', detail: `${certPath} - 请在此平台上自行将其加入系统受信任存储` };
   const thumb = thumbprint(certPath);
-  if (await trustedRoot(thumb)) return { status: 'ready', detail: `${certPath} (${thumb.slice(0, 8)}, trusted)` };
-  return { status: 'warning', detail: `${certPath} exists but ${thumb.slice(0, 8)} is not in the root store - click Trust cert` };
+  if (await trustedRoot(thumb)) return { status: 'ready', detail: `${certPath}（${thumb.slice(0, 8)}，已信任）` };
+  return { status: 'warning', detail: `${certPath} 存在，但 ${thumb.slice(0, 8)} 不在受信任根存储中 - 点击信任证书` };
 }
 
 async function runEnvChecks() {
@@ -372,25 +372,25 @@ async function runEnvChecks() {
   const vs = componentVersions(p.repoRoot, ccVersion, readVersionMarker(p.repoRoot));
   const serverDetail = vs.buildStale ? vs.buildStale
     : p.exePath ? (vs.releaseSkew ? `${p.exePath} - ${vs.releaseSkew}` : p.exePath)
-    : fs.existsSync(p.csproj) ? 'source only - will build on launch'
-    : 'server project not found';
+    : fs.existsSync(p.csproj) ? '仅源码 - 启动时构建'
+    : '未找到服务端项目';
 
   // The gateway RSA pair is not generated - it is shipped and copied next to the exe by the csproj. A clean rebuild wipes bin/Config, and without the private key the 50001 handshake cannot be decrypted, which the client shows as a hang on "Unpacking game resources" rather than as anything to do with keys.
   const keyDir = path.dirname(p.configPath);
   const gatewayKey = path.join(keyDir, 'GatewayPrivateKey.pem');
   const shippedKey = path.join(p.serverDir, 'config', 'GatewayPrivateKey.pem');
   const gateway = fs.existsSync(gatewayKey) ? { status: 'ready', detail: gatewayKey }
-    : fs.existsSync(shippedKey) ? { status: 'ready', detail: `${shippedKey} - copied next to the exe on build` }
-    : { status: 'missing', detail: `GatewayPrivateKey.pem is in neither ${keyDir} nor ${path.dirname(shippedKey)} - login cannot be decrypted` };
+    : fs.existsSync(shippedKey) ? { status: 'ready', detail: `${shippedKey} - 构建时会复制到 exe 旁边` }
+    : { status: 'missing', detail: `GatewayPrivateKey.pem 既不在 ${keyDir} 也不在 ${path.dirname(shippedKey)} - 无法解密登录` };
 
   return {
     dotnet,
-    mitmproxy: { status: mitm.ok ? 'ready' : 'missing', detail: mitm.ok ? `${mitm.detail} - ${mitmPath}` : `${mitmPath} did not answer --version - click Install` },
+    mitmproxy: { status: mitm.ok ? 'ready' : 'missing', detail: mitm.ok ? `${mitm.detail} - ${mitmPath}` : `${mitmPath} 未响应 --version - 点击安装` },
     certificate,
     gateway,
-    database: { status: fs.existsSync(p.dbPath) ? 'ready' : 'warning', detail: fs.existsSync(p.dbPath) ? p.dbPath : 'created on first server run' },
+    database: { status: fs.existsSync(p.dbPath) ? 'ready' : 'warning', detail: fs.existsSync(p.dbPath) ? p.dbPath : '首次运行服务端时创建' },
     server: { status: vs.buildStale || vs.releaseSkew ? 'warning' : p.exePath ? 'ready' : (fs.existsSync(p.csproj) ? 'warning' : 'missing'), detail: serverDetail },
-    redirect: { status: fs.existsSync(p.redirectScript) ? 'ready' : 'missing', detail: fs.existsSync(p.redirectScript) ? p.redirectScript : 'redirect_server.py missing' },
+    redirect: { status: fs.existsSync(p.redirectScript) ? 'ready' : 'missing', detail: fs.existsSync(p.redirectScript) ? p.redirectScript : '缺少 redirect_server.py' },
   };
 }
 

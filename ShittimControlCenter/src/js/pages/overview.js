@@ -13,7 +13,7 @@ function diagRow(name, info, fixBtn) {
 
 export default {
   id: 'overview',
-  title: 'Overview',
+  title: '总览',
   icon: 'dashboard',
   needsTarget: false,
 
@@ -21,16 +21,16 @@ export default {
     const diagBody = el('div.diag', { style: { minWidth: '0' } });
 
     let busy = false;
-    const refreshBtn = button('Re-check', { variant: 'ghost', sm: true, iconName: 'refresh', onClick: () => loadDiag() });
-    const setupBtn = button('Install missing', { variant: 'primary', sm: true, iconName: 'download', onClick: () => runSetup('all') });
-    const readiness = cardWith('Environment readiness', null, [setupBtn, refreshBtn], diagBody);
+    const refreshBtn = button('重新检查', { variant: 'ghost', sm: true, iconName: 'refresh', onClick: () => loadDiag() });
+    const setupBtn = button('一键安装缺失项', { variant: 'primary', sm: true, iconName: 'download', onClick: () => runSetup('all') });
+    const readiness = cardWith('环境就绪检查', null, [setupBtn, refreshBtn], diagBody);
 
     const shortcutBody = el('div.row.wrap', { style: { gap: '10px', minWidth: '0' } });
     const shortcuts = [
-      ['Server folder', 'folder', (p) => p.serverDir],
-      ['Proxy scripts', 'folder', (p) => p.scriptsDir],
-      ['Config file', 'config', (p) => p.configPath],
-      ['Database', 'inventory', (p) => p.dbPath],
+      ['服务端文件夹', 'folder', (p) => p.serverDir],
+      ['代理脚本', 'folder', (p) => p.scriptsDir],
+      ['配置文件', 'config', (p) => p.configPath],
+      ['数据库', 'inventory', (p) => p.dbPath],
     ];
     for (const [label, ic, pick] of shortcuts) {
       shortcutBody.appendChild(button(label, { variant: 'ghost', sm: true, iconName: ic, onClick: async () => {
@@ -38,37 +38,37 @@ export default {
         window.host.openPath(pick(p));
       }}));
     }
-    const shortcutsCard = cardWith('Shortcuts', null, [], shortcutBody);
+    const shortcutsCard = cardWith('快捷入口', null, [], shortcutBody);
 
     const hostsLine = el('p', { style: { fontSize: '12.5px', color: 'var(--ink-3)', margin: '12px 0 0', lineHeight: '1.6' } });
-    const offlineBtn = button('Start offline', { variant: 'primary', iconName: 'play', onClick: () => startOffline() });
-    const hostsBtn = button('Restore hosts file', { variant: 'ghost', sm: true, iconName: 'x', onClick: () => clearHosts() });
-    const offlineCard = cardWith('Offline mode', 'No route out, no name server', [],
+    const offlineBtn = button('离线启动', { variant: 'primary', iconName: 'play', onClick: () => startOffline() });
+    const hostsBtn = button('还原 hosts 文件', { variant: 'ghost', sm: true, iconName: 'x', onClick: () => clearHosts() });
+    const offlineCard = cardWith('离线模式', '无需外网、无需 DNS', [],
       el('div', {},
         el('div.row.wrap', { style: { gap: '10px', minWidth: '0' } }, offlineBtn, hostsBtn),
-        el('p', { text: 'Brings the server and the proxy up with their offline switches on and points every host the client contacts at loopback, so nothing it asks for needs a name server or a route out. Steam still has to be running - offline mode is fine, but the client reads the SDK version back before it will boot at all.', style: { fontSize: '12.5px', color: 'var(--ink-3)', margin: '12px 0 0', lineHeight: '1.6' } }),
+        el('p', { text: '启动服务端和代理并打开离线开关，把客户端访问的所有域名都指向本机回环地址，这样它请求的任何东西都不需要 DNS 或外网。Steam 仍需保持运行——离线模式可用，但客户端在启动前需要读回 SDK 版本。', style: { fontSize: '12.5px', color: 'var(--ink-3)', margin: '12px 0 0', lineHeight: '1.6' } }),
         hostsLine));
 
-    const exportBtn = button('Export logs', { variant: 'ghost', iconName: 'save', onClick: async () => {
+    const exportBtn = button('导出日志', { variant: 'ghost', iconName: 'save', onClick: async () => {
       exportBtn.disabled = true;
       try {
         const r = await window.host.exportLogs();
         if (!r || r.canceled) return;
         if (r.ok) {
-          toast(`Bundled ${r.count} file${r.count === 1 ? '' : 's'} into ${r.name}.`, 'good', 'Logs exported');
+          toast(`已将 ${r.count} 个文件打包到 ${r.name}。`, 'good', '日志已导出');
           window.host.revealPath(r.path);
         } else {
-          toast(r.error || 'Could not export logs.', 'bad', 'Export failed');
+          toast(r.error || '无法导出日志。', 'bad', '导出失败');
         }
       } catch (e) {
-        toast(String(e.message || e), 'bad', 'Export failed');
+        toast(String(e.message || e), 'bad', '导出失败');
       } finally {
         exportBtn.disabled = false;
       }
     }});
-    const diagnostics = cardWith('Diagnostics', null, [],
+    const diagnostics = cardWith('诊断', null, [],
       el('div', {}, exportBtn,
-        el('p', { text: 'Bundles the server log and a diagnostic snapshot into a zip to attach to bug reports.', style: { fontSize: '12.5px', color: 'var(--ink-3)', margin: '12px 0 0', lineHeight: '1.6' } })));
+        el('p', { text: '把服务端日志和诊断快照打包成 zip，用于提交问题反馈。', style: { fontSize: '12.5px', color: 'var(--ink-3)', margin: '12px 0 0', lineHeight: '1.6' } })));
 
     const right = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '18px', minWidth: '0' } }, offlineCard, shortcutsCard, diagnostics);
     root.appendChild(el('div.grid-2', { style: { gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', alignItems: 'start' } }, readiness, right));
@@ -77,7 +77,7 @@ export default {
       if (busy) return null;
       const ready = (info?.status || 'missing') === 'ready';
       if (ready) return null;
-      const label = step === 'certificate' ? 'Trust cert' : 'Install';
+      const label = step === 'certificate' ? '信任证书' : '安装';
       return button(label, { variant: 'ghost', sm: true, iconName: 'download', onClick: () => runSetup(step) });
     }
 
@@ -87,17 +87,17 @@ export default {
         const env = await window.host.envCheck();
         clear(diagBody);
         diagBody.appendChild(diagRow('.NET SDK', env.dotnet, fixBtn('dotnet', env.dotnet)));
-        diagBody.appendChild(diagRow('Server build', env.server));
-        diagBody.appendChild(diagRow('Game database', env.database));
+        diagBody.appendChild(diagRow('服务端程序', env.server));
+        diagBody.appendChild(diagRow('游戏数据库', env.database));
         diagBody.appendChild(diagRow('mitmproxy', env.mitmproxy, fixBtn('mitmproxy', env.mitmproxy)));
-        diagBody.appendChild(diagRow('CA certificate', env.certificate, fixBtn('certificate', env.certificate)));
-        diagBody.appendChild(diagRow('Gateway keys', env.gateway));
-        diagBody.appendChild(diagRow('Redirect script', env.redirect));
+        diagBody.appendChild(diagRow('CA 证书', env.certificate, fixBtn('certificate', env.certificate)));
+        diagBody.appendChild(diagRow('网关密钥', env.gateway));
+        diagBody.appendChild(diagRow('重定向脚本', env.redirect));
         const anyMissing = ['dotnet', 'mitmproxy', 'certificate'].some((k) => (env[k]?.status || 'missing') !== 'ready');
         setupBtn.disabled = busy || !anyMissing;
       } catch (e) {
         clear(diagBody);
-        diagBody.appendChild(el('div.empty', {}, el('b', { text: 'Check failed' }), el('span', { text: String(e.message || e) })));
+        diagBody.appendChild(el('div.empty', {}, el('b', { text: '检查失败' }), el('span', { text: String(e.message || e) })));
       }
     }
 
@@ -106,8 +106,8 @@ export default {
         const s = await window.host.offlineStatus();
         hostsBtn.style.display = s.hosts ? '' : 'none';
         hostsLine.textContent = s.hosts
-          ? `${s.hostnames.length} hosts point at 127.0.0.2. Stopping the server puts the file back.`
-          : 'The hosts file has not been touched.';
+          ? `${s.hostnames.length} 个域名已指向 127.0.0.2。停止服务端会自动还原该文件。`
+          : 'hosts 文件未被改动。';
       } catch (e) {
         hostsLine.textContent = String(e.message || e);
       }
@@ -117,10 +117,10 @@ export default {
       offlineBtn.disabled = true;
       try {
         const r = await window.host.systemStartOffline();
-        if (r.ok) toast('Server and proxy are coming up offline.', 'good', 'Offline mode');
-        else toast(r.error || 'Could not start offline.', 'bad', 'Offline mode');
+        if (r.ok) toast('服务端和代理正在以离线模式启动。', 'good', '离线模式');
+        else toast(r.error || '离线启动失败。', 'bad', '离线模式');
       } catch (e) {
-        toast(String(e.message || e), 'bad', 'Offline mode');
+        toast(String(e.message || e), 'bad', '离线模式');
       } finally {
         offlineBtn.disabled = false;
         loadOffline();
@@ -131,9 +131,9 @@ export default {
       hostsBtn.disabled = true;
       try {
         const r = await window.host.offlineHosts(false);
-        if (!r.ok) toast(r.error || 'Could not edit the hosts file.', 'bad', 'Offline mode');
+        if (!r.ok) toast(r.error || '无法修改 hosts 文件。', 'bad', '离线模式');
       } catch (e) {
-        toast(String(e.message || e), 'bad', 'Offline mode');
+        toast(String(e.message || e), 'bad', '离线模式');
       } finally {
         hostsBtn.disabled = false;
         loadOffline();
@@ -165,12 +165,12 @@ export default {
       diagBody.appendChild(panel.wrap);
 
       let curStep = which === 'all' ? 'dotnet' : which;
-      let msg = 'Starting...';
+      let msg = '开始...';
       const t0 = Date.now();
       const elapsed = () => { const s = Math.floor((Date.now() - t0) / 1000); const m = Math.floor(s / 60); return m ? `${m}m ${s % 60}s` : `${s}s`; };
       const render = () => {
-        panel.titleEl.textContent = `Installing ${labels[curStep] || curStep}...`;
-        panel.subEl.textContent = `${msg} - ${elapsed()} elapsed`;
+        panel.titleEl.textContent = `正在安装 ${labels[curStep] || curStep}...`;
+        panel.subEl.textContent = `${msg} - 已用时 ${elapsed()}`;
       };
       render();
       // tick every second so the elapsed time always moves, even while a step is mid-download and emitting nothing
@@ -178,23 +178,23 @@ export default {
 
       const unsub = window.host.onSetupProgress((d) => {
         if (d.step && labels[d.step]) curStep = d.step;
-        if (typeof d.recv === 'number' && d.total) msg = `Downloading... ${fmtMB(d.recv)} / ${fmtMB(d.total)}`;
+        if (typeof d.recv === 'number' && d.total) msg = `正在下载... ${fmtMB(d.recv)} / ${fmtMB(d.total)}`;
         else if (d.status === 'running' && d.message) msg = d.message;
         if (d.line) panel.logEl.textContent = d.line;
-        if (d.status === 'done') { msg = d.message || `${labels[d.step] || d.step} ready`; toast(msg, 'good'); }
-        if (d.status === 'failed') { msg = d.message || `${labels[d.step] || d.step} failed`; toast(msg, 'bad'); }
+        if (d.status === 'done') { msg = d.message || `${labels[d.step] || d.step} 已就绪`; toast(msg, 'good'); }
+        if (d.status === 'failed') { msg = d.message || `${labels[d.step] || d.step} 安装失败`; toast(msg, 'bad'); }
         render();
       });
 
       try {
         const res = await window.host.setupInstall(which);
-        if (res.ok) toast('All prerequisites are ready.', 'good', 'Setup complete');
+        if (res.ok) toast('所有前置条件已就绪。', 'good', '安装完成');
         else {
           const failed = Object.entries(res.results || {}).filter(([, r]) => r && !r.ok).map(([k]) => labels[k] || k);
-          toast(failed.length ? `Couldn't complete: ${failed.join(', ')}.` : (res.error || 'Setup did not finish.'), 'bad', 'Setup incomplete');
+          toast(failed.length ? `未能完成：${failed.join('、')}。` : (res.error || '安装未完成。'), 'bad', '安装未完成');
         }
       } catch (e) {
-        toast(String(e.message || e), 'bad', 'Setup failed');
+        toast(String(e.message || e), 'bad', '安装失败');
       } finally {
         clearInterval(timer);
         unsub();

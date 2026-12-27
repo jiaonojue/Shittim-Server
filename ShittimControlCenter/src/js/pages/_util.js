@@ -25,21 +25,21 @@ export function gate(root, opts, renderFn) {
 }
 
 export function offlinePanel() {
-  const go = button('Go to Overview', { variant: 'primary', iconName: 'server', onClick: () => (location.hash = '#/overview') });
+  const go = button('前往总览', { variant: 'primary', iconName: 'server', onClick: () => (location.hash = '#/overview') });
   // soft-navigate by triggering hashchange handler is overkill; reuse nav click
   go.addEventListener('click', () => document.querySelector('.nav-item[data-id="overview"]')?.click());
   return el('div.card', { style: { maxWidth: '560px', margin: '40px auto' } },
     el('div.card-body', { style: { textAlign: 'center', padding: '36px' } },
-      el('h3', { text: 'Server is offline', style: { marginBottom: '6px' } }),
-      el('p', { text: 'Start it from the status bar.', style: { color: 'var(--ink-2)', fontSize: '13.5px', margin: '0 auto 18px', maxWidth: '380px', lineHeight: '1.6' } }),
+      el('h3', { text: '服务端未启动', style: { marginBottom: '6px' } }),
+      el('p', { text: '请点击右下角状态栏的“启动”按钮。', style: { color: 'var(--ink-2)', fontSize: '13.5px', margin: '0 auto 18px', maxWidth: '380px', lineHeight: '1.6' } }),
       go));
 }
 
 export function noTargetPanel() {
   return el('div.card', { style: { maxWidth: '520px', margin: '40px auto' } },
     el('div.card-body', { style: { textAlign: 'center', padding: '34px' } },
-      el('h3', { text: 'No account selected', style: { marginBottom: '6px' } }),
-      el('p', { text: 'Create an account in the Accounts view, then pick it from the selector in the header.', style: { color: 'var(--ink-2)', fontSize: '13.5px', lineHeight: '1.6' } })));
+      el('h3', { text: '未选择账号', style: { marginBottom: '6px' } }),
+      el('p', { text: '请先在“账号”页创建账号，再在页面右上角的下拉框中选择它。', style: { color: 'var(--ink-2)', fontSize: '13.5px', lineHeight: '1.6' } })));
 }
 
 export async function loadInto(container, loader, render) {
@@ -50,6 +50,6 @@ export async function loadInto(container, loader, render) {
     render(container, data);
   } catch (e) {
     clear(container);
-    container.appendChild(el('div.empty', {}, el('b', { text: "Couldn't load" }), el('span', { text: String(e.message || e) })));
+    container.appendChild(el('div.empty', {}, el('b', { text: "加载失败" }), el('span', { text: String(e.message || e) })));
   }
 }

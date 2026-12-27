@@ -6,7 +6,7 @@ const date = (s) => s ? shortDate(String(s).replace(' ', 'T')) : '-';
 
 export default {
   id: 'total-assault',
-  title: 'Total Assault',
+  title: '总力战',
   icon: 'bolt',
   needsTarget: true,
 
@@ -19,16 +19,16 @@ export default {
         const change = async (seasonId, control) => {
           const local = seasonId != null;
           const ok = await confirmDialog({
-            title: local ? `Open season ${seasonId}` : 'Return to the calendar',
-            confirmLabel: local ? 'Open season' : 'Use calendar',
-            message: local ? `Open ranked Total Assault for ${account.nickname} for seven days? Changing seasons closes any current run.`
-              : `Use the scheduled Total Assault season for ${account.nickname}? A change of season closes the current run.`,
+            title: local ? `开启第 ${seasonId} 赛季` : '恢复按日历排期',
+            confirmLabel: local ? '开启赛季' : '按日历',
+            message: local ? `为 ${account.nickname} 开启为期七天的排名总力战？切换赛季会关闭当前进行中的战斗。`
+              : `让 ${account.nickname} 使用日历排期的总力战赛季？切换赛季会关闭当前进行中的战斗。`,
           });
           if (!ok) return;
           control.disabled = true;
           try {
             await api.setTotalAssault(account.serverId, seasonId);
-            toast(local ? `Season ${seasonId} is open` : 'Using the scheduled season', 'good');
+            toast(local ? `第 ${seasonId} 赛季已开启` : '已恢复按日历排期', 'good');
             await refresh();
           } catch (err) {
             toast(err.message, 'bad');
@@ -36,23 +36,23 @@ export default {
           }
         };
 
-        const calendar = button('Use calendar', { sm: true });
+        const calendar = button('按日历排期', { sm: true });
         calendar.addEventListener('click', () => change(null, calendar));
-        const state = data.state === 'Close' ? 'Closed' : data.state;
+        const state = ({ Open: '进行中', Close: '已关闭' })[data.state] || data.state;
         pane.appendChild(el('section.card', {},
-          el('div.card-head', {}, el('span.tab-mark', {}), el('h3', { text: 'Ranked season' }), el('div.spacer', {}), data.localSeason ? calendar : null),
+          el('div.card-head', {}, el('span.tab-mark', {}), el('h3', { text: '排名赛季' }), el('div.spacer', {}), data.localSeason ? calendar : null),
           el('div.card-body', {},
-            el('div.row.wrap', {}, el('span.pill.blue', { text: data.localSeason ? 'Local season' : 'Calendar' }),
-              el('b', { text: data.seasonId ? `Season ${data.seasonId} - ${state}` : state }),
-              data.endsAt && data.state === 'Open' ? el('span.muted', { text: `Ends ${date(data.endsAt)}` }) : null),
-            el('p.muted', { text: `Best score ${data.bestScore.toLocaleString()}  |  Total points ${data.totalScore.toLocaleString()}` }))));
+            el('div.row.wrap', {}, el('span.pill.blue', { text: data.localSeason ? '本地赛季' : '日历排期' }),
+              el('b', { text: data.seasonId ? `第 ${data.seasonId} 赛季 - ${state}` : state }),
+              data.endsAt && data.state === 'Open' ? el('span.muted', { text: `结束于 ${date(data.endsAt)}` }) : null),
+            el('p.muted', { text: `最高分 ${data.bestScore.toLocaleString()}  |  总分 ${data.totalScore.toLocaleString()}` }))));
 
-        const search = input({ placeholder: 'Season or boss' });
+        const search = input({ placeholder: '输入赛季或 Boss' });
         const rows = el('tbody', {});
-        const table = el('table.tbl', {}, el('thead', {}, el('tr', {}, ...['Season', 'Boss', 'Original dates', ''].map(text => el('th', { text })))), rows);
-        const noMatch = emptyState('No matching seasons');
+        const table = el('table.tbl', {}, el('thead', {}, el('tr', {}, ...['赛季', 'Boss', '原始时间', ''].map(text => el('th', { text })))), rows);
+        const noMatch = emptyState('没有匹配的赛季');
         const list = data.seasons.map(s => {
-          const open = button('Open', { variant: 'primary', sm: true });
+          const open = button('开启', { variant: 'primary', sm: true });
           open.disabled = data.localSeason && data.seasonId === s.seasonId && data.state === 'Open';
           open.addEventListener('click', () => change(s.seasonId, open));
           const row = el('tr', {}, el('td', { text: String(s.seasonId) }), el('td', { text: s.boss }),
@@ -73,8 +73,8 @@ export default {
         };
         search.addEventListener('input', filter);
         pane.appendChild(el('section.card', { style: { marginTop: '14px' } },
-          el('div.card-head', {}, el('span.tab-mark', {}), el('h3', { text: 'Seasons' })),
-          el('div.card-body', {}, field('Find', search), el('div.list-scroll', {}, table, noMatch))));
+          el('div.card-head', {}, el('span.tab-mark', {}), el('h3', { text: '赛季列表' })),
+          el('div.card-body', {}, field('搜索', search), el('div.list-scroll', {}, table, noMatch))));
         filter();
       });
       refresh();

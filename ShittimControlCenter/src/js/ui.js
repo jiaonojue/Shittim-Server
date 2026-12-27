@@ -113,9 +113,9 @@ export function notifyRestart() {
     return;
   }
   const n = frag(`<div class="restart-note flash" role="status">${icon('refresh')}
-    <div class="rn-text"><b>Game restart required</b>
-    <span>Blue Archive loads account data at login - the player must restart the game to see this change.</span></div>
-    <button class="rn-x" title="Dismiss">✕</button></div>`);
+    <div class="rn-text"><b>需要重启游戏</b>
+    <span>蓝档案在登录时读取账号数据——需要重启游戏才能看到此改动。</span></div>
+    <button class="rn-x" title="关闭">✕</button></div>`);
   n.querySelector('.rn-x').addEventListener('click', () => { n.remove(); restartNoteEl = null; });
   (document.getElementById('restartSlot') || document.body).appendChild(n);
   restartNoteEl = n;
@@ -150,20 +150,20 @@ export function modal({ title, body, footer, wide, onClose }) {
 }
 
 // Numeric amount prompt as a modal - window.prompt() throws in Electron.
-export function promptAmount({ title, confirmLabel = 'Confirm', value = 1, onConfirm }) {
+export function promptAmount({ title, confirmLabel = '确认', value = 1, onConfirm }) {
   const amt = input({ value, type: 'number' });
   const ok = button(confirmLabel, { variant: 'primary', iconName: 'check' });
-  const cancel = button('Cancel', { variant: 'ghost' });
-  const ref = modal({ title, body: el('div', {}, field('Amount', amt)), footer: [cancel, ok] });
+  const cancel = button('取消', { variant: 'ghost' });
+  const ref = modal({ title, body: el('div', {}, field('数量', amt)), footer: [cancel, ok] });
   cancel.addEventListener('click', ref.close);
   ok.addEventListener('click', () => { ref.close(); onConfirm(Math.max(1, Number(amt.value) || 1)); });
   setTimeout(() => { amt.focus(); amt.select(); }, 50);
 }
 
-export function confirmDialog({ title = 'Confirm', message, confirmLabel = 'Confirm', danger = false }) {
+export function confirmDialog({ title = '确认', message, confirmLabel = '确认', danger = false }) {
   return new Promise((resolve) => {
     const yes = button(confirmLabel, { variant: danger ? 'danger' : 'primary', iconName: 'check' });
-    const no = button('Cancel', { variant: 'ghost' });
+    const no = button('取消', { variant: 'ghost' });
     const ref = modal({
       title,
       body: el('div', { style: { fontSize: '14px', color: 'var(--ink-2)', lineHeight: '1.6' } }, message),
@@ -177,7 +177,7 @@ export function confirmDialog({ title = 'Confirm', message, confirmLabel = 'Conf
 
 export function openPicker({ title, loader, onPick }) {
   const list = el('div.picker-list', {});
-  const search = input({ placeholder: 'Search by name or ID...', className: 'input picker-search' });
+  const search = input({ placeholder: '按名称或 ID 搜索...', className: 'input picker-search' });
   let timer;
 
   async function load(q) {
@@ -185,14 +185,14 @@ export function openPicker({ title, loader, onPick }) {
     try {
       const items = await loader(q);
       list.innerHTML = '';
-      if (!items.length) { list.innerHTML = `<div class="empty"><b>Nothing found</b></div>`; return; }
+      if (!items.length) { list.innerHTML = `<div class="empty"><b>未找到任何结果</b></div>`; return; }
       for (const it of items) {
         const row = frag(`<div class="picker-item"><span class="pi-id">${it.id}</span><span class="pi-name">${escapeHtml(it.name)}</span>${it.sub ? `<span class="tag grey">${escapeHtml(it.sub)}</span>` : ''}</div>`);
         row.addEventListener('click', () => { ref.close(); onPick(it); });
         list.appendChild(row);
       }
     } catch (e) {
-      list.innerHTML = `<div class="empty"><b>Failed to load</b><span>${escapeHtml(String(e.message || e))}</span></div>`;
+      list.innerHTML = `<div class="empty"><b>加载失败</b><span>${escapeHtml(String(e.message || e))}</span></div>`;
     }
   }
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(search.value.trim()), 220); });

@@ -15,6 +15,13 @@ export const CURRENCIES = [
 export const CURRENCY_ID = Object.fromEntries(CURRENCIES.map(([id, name]) => [name, id]));
 export const CURRENCY_NAME = Object.fromEntries(CURRENCIES.map(([id, name]) => [id, name]));
 export const PRIMARY_CURRENCIES = [4, 1, 5, 7, 18]; // Gem, Gold, AP, Arena, MasterCoin
+export const CURRENCY_ZH = {
+  1: '金币', 2: '青辉石（付费）', 3: '青辉石（赠送）', 4: '青辉石', 5: '行动点 AP',
+  6: '学院票', 7: '竞技场票', 8: '总力战票', 9: '悬赏通缉票 A', 10: '礼物探索票', 11: '血战票',
+  12: '悬赏通缉票 B', 13: '悬赏通缉票 C', 14: '学院迷宫票 A', 15: '学院迷宫票 B', 16: '学院迷宫票 C',
+  17: '限时攻击票', 18: '精通币', 19: '世界突袭票 A', 20: '世界突袭票 B', 21: '世界突袭票 C',
+  22: '通缉合计票', 23: '学院迷宫合计票', 24: '大决战票 A', 25: '大决战票 B', 26: '大决战票 C', 27: '大决战票 D',
+};
 
 let apiPort = 5000;
 

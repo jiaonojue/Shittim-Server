@@ -23,20 +23,20 @@ const PAGES = [overview, accounts, inventory, mail, schedule, events, totalAssau
 const NAV = PAGES.map((p) => p.id);
 const byId = Object.fromEntries(PAGES.map((p) => [p.id, p]));
 const PAGE_SUBTITLES = {
-  overview: 'Server readiness, quick actions and diagnostics',
-  accounts: 'Player accounts and access',
-  inventory: 'Items and equipment for the selected account',
-  mail: 'Send rewards and review deliveries',
-  schedule: 'Active and upcoming events',
-  events: 'Raid seasons and account progress',
-  'total-assault': 'Ranked seasons and scores for the selected account',
-  rates: 'Recruitment banners and rates',
-  notices: 'Messages shown in game',
-  mods: 'Client and character changes',
-  config: 'Server and proxy settings',
-  updates: 'Version and update controls',
+  overview: '服务端状态、快捷操作与诊断',
+  accounts: '玩家账号与登录控制',
+  inventory: '当前账号的道具与装备',
+  mail: '发送奖励邮件与查看邮箱',
+  schedule: '进行中与即将开始的活动',
+  events: '突袭赛季与账号进度',
+  'total-assault': '当前账号的总力战赛季与分数',
+  rates: '招募卡池与概率',
+  notices: '游戏内提示与公告',
+  mods: '客户端与学生修改',
+  config: '服务端与代理设置',
+  updates: '版本与更新管理',
 };
-const NAV_GROUPS = { overview: 'Workspace', accounts: 'Players', schedule: 'Content', config: 'System' };
+const NAV_GROUPS = { overview: '工作区', accounts: '玩家', schedule: '内容', config: '系统' };
 
 let currentId = null;
 let cleanup = null;
@@ -57,12 +57,12 @@ function clearLog() { logBuffer.length = 0; logSubs.forEach((f) => f(null)); }
 function buildTitlebar() {
   const titlebar = frag(`
     <div class="titlebar">
-      <div class="brand-mini"><img class="brand-img" src="${BRAND_IMG}" alt=""><span>SHITTIM</span><span class="tb-sub">Control Center</span></div>
+      <div class="brand-mini"><img class="brand-img" src="${BRAND_IMG}" alt=""><span>SHITTIM</span><span class="tb-sub">控制中心</span></div>
       <div class="spacer"></div>
       <div class="win-btns">
-        <button class="win-btn" data-w="minimize" title="Minimize">${icon('win_min', 'ico', 1.15)}</button>
-        <button class="win-btn" data-w="maximize" title="Maximize">${icon('win_max', 'ico', 1.15)}</button>
-        <button class="win-btn close" data-w="close" title="Close">${icon('win_close', 'ico', 1.15)}</button>
+        <button class="win-btn" data-w="minimize" title="最小化">${icon('win_min', 'ico', 1.15)}</button>
+        <button class="win-btn" data-w="maximize" title="最大化">${icon('win_max', 'ico', 1.15)}</button>
+        <button class="win-btn close" data-w="close" title="关闭">${icon('win_close', 'ico', 1.15)}</button>
       </div>
     </div>`);
   titlebar.querySelectorAll('[data-w]').forEach((b) =>
@@ -81,7 +81,7 @@ function buildShell() {
   rail.appendChild(frag(`
     <div class="rail-brand">
       <img class="brand-img" src="${BRAND_IMG}" alt="">
-      <div class="bt"><h1>Shittim</h1><span>Control Center</span></div>
+      <div class="bt"><h1>Shittim</h1><span>控制中心</span></div>
     </div>`));
   rail.appendChild(el('div.hazard.rail-hazard', {}));
 
@@ -118,17 +118,17 @@ function setActiveNav(id) {
 function renderPageBar(page) {
   const bar = document.getElementById('pageBar');
   clear(bar);
-  bar.appendChild(frag(`<div class="page-context"><span class="page-kicker">Shittim Control Center</span><h2>${page.title}</h2><p>${PAGE_SUBTITLES[page.id]}</p></div>`));
+  bar.appendChild(frag(`<div class="page-context"><span class="page-kicker">Shittim 控制中心</span><h2>${page.title}</h2><p>${PAGE_SUBTITLES[page.id]}</p></div>`));
   if (page.needsTarget) bar.appendChild(buildTargetPicker());
 }
 
 function buildTargetPicker() {
-  const wrap = el('div.target-pick', {}, el('span.tp-label', { text: 'Account' }));
+  const wrap = el('div.target-pick', {}, el('span.tp-label', { text: '账号' }));
   const sel = select(
     store.get().accounts.map((a) => ({ value: a.serverId, label: `${a.nickname} - ${a.serverId}` })),
     { value: store.get().targetId ?? '' });
   if (!store.get().accounts.length) {
-    sel.appendChild(frag('<option value="">No accounts</option>'));
+    sel.appendChild(frag('<option value="">没有账号</option>'));
     sel.disabled = true;
   }
   sel.addEventListener('change', () => {
@@ -160,7 +160,7 @@ function repaintLog() {
   if (logFeed) logFeed.discard(); // lines waiting on a frame were filtered under the old selection
   clear(consoleEl);
   const rows = logBuffer.filter((e) => logFilter === 'all' || e.source === logFilter);
-  if (!rows.length) { consoleEl.appendChild(frag('<div class="ln muted">- no output yet -</div>')); return; }
+  if (!rows.length) { consoleEl.appendChild(frag('<div class="ln muted">- 暂无输出 -</div>')); return; }
   // one reflow for the whole buffer instead of one per line
   const batch = document.createDocumentFragment();
   for (const e of rows) batch.appendChild(lineNode(e));
@@ -175,22 +175,22 @@ function buildDock() {
   consoleEl = el('div.console', {});
 
   const srcSel = frag(`<select class="select dock-sel">
-    <option value="all">All output</option><option value="server">Server</option><option value="mitm">Proxy</option></select>`);
+    <option value="all">全部输出</option><option value="server">服务端</option><option value="mitm">代理</option></select>`);
   srcSel.value = logFilter;
   srcSel.addEventListener('change', () => { logFilter = srcSel.value; repaintLog(); });
 
-  const followBtn = button('Follow', { variant: 'ghost', sm: true, onClick: () => {
+  const followBtn = button('跟随', { variant: 'ghost', sm: true, onClick: () => {
     following = !following; followBtn.classList.toggle('btn-primary', following);
     if (following) consoleEl.scrollTop = consoleEl.scrollHeight;
   }});
   if (following) followBtn.classList.add('btn-primary');
-  const clearBtn = button('Clear', { variant: 'ghost', sm: true, onClick: () => { clearLog(); repaintLog(); } });
+  const clearBtn = button('清空', { variant: 'ghost', sm: true, onClick: () => { clearLog(); repaintLog(); } });
 
-  dockToggleBtn = frag(`<button class="dock-toggle" title="Collapse console">${dockCollapsed ? '▴' : '▾'}</button>`);
+  dockToggleBtn = frag(`<button class="dock-toggle" title="收起控制台">${dockCollapsed ? '▴' : '▾'}</button>`);
   dockToggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setDockCollapsed(!dockCollapsed); });
 
   const head = el('div.dock-head', {},
-    el('span.dock-title', { text: 'Console' }),
+    el('span.dock-title', { text: '控制台' }),
     el('div.spacer', {}), srcSel, followBtn, clearBtn, dockToggleBtn);
   head.addEventListener('mousedown', startDockDrag);
   head.addEventListener('dblclick', () => setDockCollapsed(!dockCollapsed));
@@ -224,7 +224,7 @@ function setDockCollapsed(v) {
   dockCollapsed = v;
   const dock = document.getElementById('dock');
   if (dock) dock.classList.toggle('collapsed', v);
-  if (dockToggleBtn) { dockToggleBtn.textContent = v ? '▴' : '▾'; dockToggleBtn.title = v ? 'Show console' : 'Collapse console'; }
+  if (dockToggleBtn) { dockToggleBtn.textContent = v ? '▴' : '▾'; dockToggleBtn.title = v ? '展开控制台' : '收起控制台'; }
   if (!v && following && consoleEl) consoleEl.scrollTop = consoleEl.scrollHeight;
   persistDock();
 }
@@ -262,8 +262,8 @@ const isUp = (s) => s.online || s.procServer === 'running' || s.procServer === '
 const health = (s) => serverHealth({ proc: s.procServer, startedAt: s.serverStartedAt, live: s.live, ready: s.online, now: Date.now(), grace: s.serverGraceMs });
 
 function statusPill(state) {
-  const map = { online: ['good', 'Running'], running: ['good', 'Running'], starting: ['warn', 'Starting'], unhealthy: ['warn', 'Not ready'], unresponsive: ['bad', 'No response'], stopped: ['', 'Stopped'], failed: ['bad', 'Failed'] };
-  const [cls, label] = map[state] || ['', 'Stopped'];
+  const map = { online: ['good', '运行中'], running: ['good', '运行中'], starting: ['warn', '启动中'], unhealthy: ['warn', '未就绪'], unresponsive: ['bad', '无响应'], stopped: ['', '已停止'], failed: ['bad', '启动失败'] };
+  const [cls, label] = map[state] || ['', '已停止'];
   return frag(`<span class="pill ${cls}"><span class="dot"></span>${label}</span>`);
 }
 
@@ -273,8 +273,8 @@ async function togglePower() {
   const up = isUp(store.get());
   sbPower.disabled = true;
   try {
-    if (up) { await window.host.systemStop(); toast('Stopping server + proxy...', 'warn'); }
-    else { await window.host.systemStart(); toast('Starting server + proxy...', 'good'); }
+    if (up) { await window.host.systemStop(); toast('正在停止服务端和代理...', 'warn'); }
+    else { await window.host.systemStart(); toast('正在启动服务端和代理...', 'good'); }
   } finally { sbPower.disabled = false; }
 }
 
@@ -282,9 +282,9 @@ function buildStatusBar() {
   sbLed = el('span.sb-led', {});
   sbTitle = el('b.sb-title', {});
   sbSub = el('span.sb-sub', {});
-  sbServer = el('span.sb-state', {}, el('span.sb-tag', { text: 'Server' }));
-  sbProxy = el('span.sb-state', {}, el('span.sb-tag', { text: 'Proxy' }));
-  sbPower = frag(`<button class="sb-power"><span class="ico-slot">${icon('play')}</span><span class="pw-label">Start</span></button>`);
+  sbServer = el('span.sb-state', {}, el('span.sb-tag', { text: '服务端' }));
+  sbProxy = el('span.sb-state', {}, el('span.sb-tag', { text: '代理' }));
+  sbPower = frag(`<button class="sb-power"><span class="ico-slot">${icon('play')}</span><span class="pw-label">启动</span></button>`);
   sbPower.addEventListener('click', togglePower);
 
   return el('div.statusbar', {},
@@ -302,28 +302,28 @@ function paintStatusBar() {
   const h = health(s);
   let cls, title, sub;
   if (h === 'online') {
-    cls = 'up'; title = 'Online';
-    sub = s.status ? `v${s.status.gameVersion} · :${s.status.apiPort} · ${s.status.accountCount} acct` : `Ready · ${s.probeTarget}`;
+    cls = 'up'; title = '在线';
+    sub = s.status ? `v${s.status.gameVersion} · :${s.status.apiPort} · ${s.status.accountCount} 个账号` : `就绪 · ${s.probeTarget}`;
   } else if (h === 'starting') {
-    cls = 'starting'; title = 'Starting'; sub = s.live ? `Listening on ${s.probeTarget}` : 'Booting server';
+    cls = 'starting'; title = '启动中'; sub = s.live ? `正在监听 ${s.probeTarget}` : '服务端启动中';
   } else if (h === 'unhealthy') {
-    cls = 'starting'; title = 'Not ready'; sub = `Listening on ${s.probeTarget} but /api/admin/status is still failing`;
+    cls = 'starting'; title = '未就绪'; sub = `已监听 ${s.probeTarget}，但 /api/admin/status 仍未响应`;
   } else if (h === 'unresponsive') {
-    cls = 'bad'; title = 'Not responding'; sub = `Process up, nothing on ${s.probeTarget} after ${Math.round(s.serverGraceMs / 1000)}s`;
+    cls = 'bad'; title = '无响应'; sub = `进程已启动，但 ${Math.round(s.serverGraceMs / 1000)} 秒后 ${s.probeTarget} 仍无响应`;
   } else if (h === 'failed') {
-    cls = 'bad'; title = 'Start failed'; sub = 'The server process did not spawn - see the console';
+    cls = 'bad'; title = '启动失败'; sub = '服务端进程未能启动——请查看控制台';
   } else {
-    cls = 'down'; title = 'Offline'; sub = '';
+    cls = 'down'; title = '离线'; sub = '';
   }
   sbLed.className = 'sb-led ' + cls;
   sbTitle.textContent = title;
   sbSub.textContent = sub;
 
-  clear(sbServer); sbServer.append(el('span.sb-tag', { text: 'Server' }), statusPill(h));
-  clear(sbProxy); sbProxy.append(el('span.sb-tag', { text: 'Proxy' }), statusPill(s.procMitm));
+  clear(sbServer); sbServer.append(el('span.sb-tag', { text: '服务端' }), statusPill(h));
+  clear(sbProxy); sbProxy.append(el('span.sb-tag', { text: '代理' }), statusPill(s.procMitm));
 
   const up = isUp(s);
-  sbPower.querySelector('.pw-label').textContent = up ? 'Stop' : 'Start';
+  sbPower.querySelector('.pw-label').textContent = up ? '停止' : '启动';
   sbPower.querySelector('.ico-slot').innerHTML = icon(up ? 'stop' : 'play');
   sbPower.classList.toggle('stop', up);
 }
@@ -345,7 +345,7 @@ function navigate(id, force = false) {
 
   Promise.resolve(page.mount(root, { rerender: () => navigate(page.id, true) }))
     .then((c) => { cleanup = typeof c === 'function' ? c : null; })
-    .catch((e) => { root.appendChild(el('div.empty', {}, el('b', { text: 'Page failed' }), el('span', { text: String(e.message || e) }))); });
+    .catch((e) => { root.appendChild(el('div.empty', {}, el('b', { text: '页面加载失败' }), el('span', { text: String(e.message || e) }))); });
 }
 
 let wasReady = false;
@@ -428,8 +428,8 @@ async function boot() {
 
   // Passive "server update available" notice (checked at launch + every few hours by the main process). Applying stays manual on the Updates page.
   window.host.onServerUpdate((d) => {
-    const n = d.behind === 1 ? '1 commit' : `${d.behind} commits`;
-    toast(`${n} behind (${d.remoteShort}: ${d.remoteSubject})`, 'good', 'Server update');
+    const n = d.behind === 1 ? '1 个提交' : `${d.behind} 个提交`;
+    toast(`落后 ${n}（${d.remoteShort}: ${d.remoteSubject}）`, 'good', '服务端更新');
   });
 
   store.subscribe(paintStatusBar);
