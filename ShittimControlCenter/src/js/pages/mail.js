@@ -103,7 +103,8 @@ export default {
           if (!mails.length) { body.appendChild(emptyState('收件箱是空的')); return; }
           const wrap = el('div', { style: { padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' } });
           for (const m of mails) {
-            const parcels = (m.parcels || []).map((p) => `<span class="tag grey" data-selectable>${escapeHtml(p.type)} ${p.id} ×${num(p.amount)}</span>`).join(' ');
+            const TYPE_ZH = { Item: '道具', Currency: '货币', Equipment: '装备', Character: '学生', GachaGroup: '招募组', Product: '商品', Shop: '商店', MemoryLobby: '记忆大厅', AccountExp: '账号经验', CharacterExp: '学生经验', FavorExp: '羁绊经验' };
+            const parcels = (m.parcels || []).map((p) => `<span class="tag grey" data-selectable>${escapeHtml(TYPE_ZH[p.type] || p.type)} ${p.id} ×${num(p.amount)}</span>`).join(' ');
             const card = frag(`<div class="banner-card" style="gap:8px">
               <div class="bc-top"><b style="font-family:var(--font-round);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(m.sender)}</b>
                 <span class="bc-id mono" data-selectable>#${m.serverId}</span><div class="spacer" style="flex:1"></div>

@@ -1,4 +1,27 @@
+import { zh } from './names-zh.js';
+
 const host = window.host;
+
+// 递归翻译服务端返回的游戏名称字段（白名单键），保留用户自定义内容与其他字段不动
+const ZH_KEYS = new Set(['name', 'students', 'currency', 'featured']);
+function localize(node) {
+  if (Array.isArray(node)) { for (const x of node) localize(x); return node; }
+  if (node && typeof node === 'object') {
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (ZH_KEYS.has(k)) {
+        if (typeof v === 'string') node[k] = zh(v);
+        else if (Array.isArray(v)) {
+          for (let i = 0; i < v.length; i++) {
+            if (typeof v[i] === 'string') v[i] = zh(v[i]);
+            else localize(v[i]);
+          }
+        } else localize(v);
+      } else localize(v);
+    }
+  }
+  return node;
+}
 
 // Stable currency map (mirrors Schale.FlatData.CurrencyTypes) so the Accounts page can render balances regardless of how enum dict keys are serialized.
 export const CURRENCIES = [
@@ -35,7 +58,7 @@ async function refreshBase() {
 }
 function base() { return `http://127.0.0.1:${apiPort}`; }
 
-async function req(method, pathname, body, { timeout = 12000 } = {}) {
+async function req(method, pathname, body, { timeout = 12000, raw = false } = {}) {
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), timeout);
   try {
@@ -52,10 +75,32 @@ async function req(method, pathname, body, { timeout = 12000 } = {}) {
       const msg = (data && (data.error || data.Message || data.title)) || `HTTP ${res.status}`;
       throw new Error(msg);
     }
-    return data;
+    return raw ? data : localize(data);
   } finally {
     clearTimeout(tid);
   }
+}
+
+// 静态名称搜索：服务端只按英文名匹配，中文输入走本地缓存过滤
+const staticCache = {};
+async function staticSearch(kind, limit, q) {
+  q = (q || '').trim();
+  const hasCJK = /[\u3400-\u9fff]/.test(q);
+  if (!hasCJK) {
+    return req('GET', `/api/admin/static/${kind}?limit=${limit}&search=${encodeURIComponent(q)}`);
+  }
+  if (!staticCache[kind]) {
+    const raw = await req('GET', `/api/admin/static/${kind}?limit=2000`, null, { raw: true });
+    // 保留原始英文名用于搜索，name 用中文显示
+    staticCache[kind] = (raw || []).map((x) => ({ ...x, _en: x.name, name: zh(x.name) }));
+  }
+  const s = q.toLowerCase();
+  return staticCache[kind].filter((x) =>
+    (x.name && x.name.toLowerCase().includes(s)) ||
+    (x._en && x._en.toLowerCase().includes(s)) ||
+    String(x.id).includes(s) ||
+    (x.icon && x.icon.toLowerCase().includes(s))
+  ).slice(0, limit);
 }
 
 export const api = {
@@ -111,9 +156,9 @@ export const api = {
 
   accountDataUpload: (b) => req('POST', '/api/admin/accountdata/upload', b),
 
-  staticItems: (q) => req('GET', `/api/admin/static/items?limit=400&search=${encodeURIComponent(q || '')}`),
-  staticCharacters: (q) => req('GET', `/api/admin/static/characters?limit=600&search=${encodeURIComponent(q || '')}`),
-  staticEquipment: (q) => req('GET', `/api/admin/static/equipment?limit=400&search=${encodeURIComponent(q || '')}`),
+  staticItems: (q) => staticSearch('items', 400, q),
+  staticCharacters: (q) => staticSearch('characters', 600, q),
+  staticEquipment: (q) => staticSearch('equipment', 400, q),
   staticCurrencies: () => req('GET', '/api/admin/static/currencies'),
   parcelTypes: () => req('GET', '/api/admin/meta/parceltypes'),
 
