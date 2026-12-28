@@ -24,14 +24,10 @@ namespace Shittim_Server.Services
 
         public DateTime GetTADTimeTicks(AccountDBServer account)
         {
-            var seasonExcel = _excelService.GetTable<TimeAttackDungeonSeasonManageExcelT>();
-            var season = seasonExcel.FirstOrDefault(x => x.Id == account.ContentInfo.TimeAttackDungeonDataInfo.SeasonId);
-            
-            if (season != null && !string.IsNullOrEmpty(season.StartDate))
-            {
-                return DateTime.Parse(season.StartDate);
-            }
-            
+            // Must be the current server time: this value is written to every TAD response's
+            // ServerTimeTicks and to TimeAttackDungeonRoomDB.CreateDate. Returning the season
+            // StartDate here freezes the room 6 days in the past; the client checks
+            // CreateDate + RoomLifeTimeInSeconds (3600s) and rejects the room as timed out.
             return account.GameSettings.ServerDateTime();
         }
 

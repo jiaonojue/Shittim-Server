@@ -2,7 +2,7 @@
 
 [English README](README.en.md) · [上游仓库 Neoexm/Shittim-Server](https://github.com/Neoexm/Shittim-Server)
 
-这是 [Neoexm/Shittim-Server](https://github.com/Neoexm/Shittim-Server) 的个人 fork，在原版基础上为 **Shittim Control Center**（管理面板 / 启动器）添加了**简体中文界面**。
+这是 [Neoexm/Shittim-Server](https://github.com/Neoexm/Shittim-Server) 的个人 fork，在原版基础上为 **Shittim Control Center**（管理面板 / 启动器）添加了**简体中文界面**，并修复了「综合战术考试」无法进入战斗的服务端时间错误。
 
 Shittim-Server 是《蔚蓝档案》（Blue Archive）Steam 版的私人服务器：进度保存在本地 SQLite 数据库里，可以登录、抽卡、推图、装饰咖啡厅，并通过 Control Center 管理账号、背包、邮件、卡池、活动等。
 
@@ -14,15 +14,16 @@ Shittim-Server 是《蔚蓝档案》（Blue Archive）Steam 版的私人服务�
   - 右下角状态栏（启动 / 停止 / 运行中 / 离线 等）与底部控制台标签
   - 全部管理页面：总览、账号、背包、邮件、活动、突袭、总力战、抽卡、通知、模组、配置、更新
   - 货币中文显示名（金币、青辉石、行动点 AP、竞技场票、总力战票、精通币 等）
-- 只替换了界面字符串（外加一个货币显示名映射），**没有改动任何逻辑**：20 个文件，+622 / −616 行
+- 动态游戏数据名称汉化（道具、角色、装备、活动、货币、Boss 代号、通知枚举、维护文案等）：从官方加密 `ExcelDB.db` 提取繁中译名并转简体，在管理面板 API 层显示中文，支持中文搜索
+- **修复「综合战术考试 / 联合火力演习」点「入場」无反应**：`TimeAttackDungeonManager.GetTADTimeTicks()` 原返回赛季开始时间，导致房间 `CreateDate` 与 `ServerTimeTicks` 停在赛季开始日，超过 `RoomLifeTimeInSeconds`（3600 秒）有效期而被客户端判为超时；改为返回当前服务器时间。详见 [综合战术考试修复说明.md](综合战术考试修复说明.md)
 - 服务端（Shittim-Server）本身输出的运行日志仍为英文，属于正常现象
 
 ## 分支
 
 | 分支 | 内容 |
 | --- | --- |
-| `main` | 上游代码 + 本中文说明 |
-| `zh-cn` | 汉化改动（基于上游 v2026.12.26，可直接向上游提 PR） |
+| `main` | 上游代码 + 本中文说明 + 综合战术考试时间修复 |
+| `zh-cn` | 汉化改动（基于上游 v2026.12.26，含上述服务端修复） |
 
 ## 如何使用汉化版
 
@@ -74,7 +75,7 @@ npm start
 ## 致谢
 
 - 原项目作者 [Neoexm](https://github.com/Neoexm) 及[上游贡献者](https://github.com/Neoexm/Shittim-Server#credits)
-- 本 fork 仅添加简体中文界面翻译
+- 本 fork 添加简体中文界面与游戏数据汉化，以及「综合战术考试」服务端时间修复
 
 ## 许可
 
