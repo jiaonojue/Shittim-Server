@@ -1,14 +1,15 @@
-import { zh } from './names-zh.js';
+import { zh, zhBoss } from './names-zh.js';
 
 const host = window.host;
 
 // 递归翻译服务端返回的游戏名称字段（白名单键），保留用户自定义内容与其他字段不动
-const ZH_KEYS = new Set(['name', 'students', 'currency', 'featured']);
+const ZH_KEYS = new Set(['name', 'students', 'currency', 'featured', 'boss', 'gateMessage']);
 function localize(node) {
   if (Array.isArray(node)) { for (const x of node) localize(x); return node; }
   if (node && typeof node === 'object') {
     for (const k of Object.keys(node)) {
       const v = node[k];
+      if (k === 'boss' && typeof v === 'string') { node[k] = zhBoss(v); continue; }
       if (ZH_KEYS.has(k)) {
         if (typeof v === 'string') node[k] = zh(v);
         else if (Array.isArray(v)) {
